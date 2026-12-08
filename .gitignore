@@ -1,0 +1,16 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+.vercel
+*.log
+.DS_Store
+
+asartun-directory-ALL-latest.zip
+
+asartun-directory-phase6.zip
+
+supabase-check.txt
+
+project-structure.txt

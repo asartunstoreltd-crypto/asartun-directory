@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /owner
+Disallow: /agent
+Disallow: /login
+Disallow: /signup
+
+# EDIT THIS LINE with your real address, but ONLY after you switch on the
+# "share previews" pack (it creates /sitemap.xml). Otherwise delete the line.
+# Sitemap: https://YOUR-DOMAIN/sitemap.xml
