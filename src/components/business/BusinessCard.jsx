@@ -29,6 +29,8 @@ function BusinessCard({ business, compact = false, onView }) {
   const category = business.categories
   const city = business.cities
   const cityName = language === 'ha' ? city?.name_ha : city?.name_en
+  // "Ward, City" when the business chose a ward
+  const placeName = [business.wards?.name, cityName].filter(Boolean).join(', ')
 
   // Get name/description in current language
   const name = business.name
@@ -167,7 +169,7 @@ function BusinessCard({ business, compact = false, onView }) {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                <span className="truncate">{cityName}</span>
+                <span className="truncate">{placeName}</span>
               </p>
             </div>
           </div>
@@ -231,7 +233,7 @@ function BusinessCard({ business, compact = false, onView }) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
-          <span>{cityName}</span>
+          <span>{placeName}</span>
           {business.address && (
             <>
               <span>•</span>

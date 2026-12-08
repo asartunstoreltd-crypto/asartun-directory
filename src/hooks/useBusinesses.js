@@ -14,6 +14,7 @@ const LIST_SELECT = `
   *,
   categories(id, name_ha, name_en, icon, sort_order),
   cities(id, name_ha, name_en),
+  wards(id, name),
   business_photos(image_url, sort_order)
 `
 
@@ -26,7 +27,7 @@ function cleanSearch(text) {
  * List businesses.
  *
  * filters (all optional):
- *   search, searchCategoryIds[], categoryId, cityId,
+ *   search, searchCategoryIds[], categoryId, cityId, wardId,
  *   featured (featured + premium only), excludeFeatured, verified,
  *   sortBy ('created_at' = newest first),
  *   limit (default 20), offset (default 0),
@@ -80,6 +81,7 @@ export function useBusinesses(filters = {}) {
 
       if (f.categoryId) query = query.eq('category_id', f.categoryId)
       if (f.cityId) query = query.eq('city_id', f.cityId)
+      if (f.wardId) query = query.eq('ward_id', f.wardId)
       if (f.featured) query = query.in('package', ['featured', 'premium'])
       if (f.excludeFeatured) query = query.not('package', 'in', '(featured,premium)')
       if (f.verified) query = query.eq('is_verified', true)
@@ -132,6 +134,7 @@ export function useBusinesses(filters = {}) {
         ...biz,
         category_name: language === 'ha' ? biz.categories?.name_ha : biz.categories?.name_en,
         city_name: language === 'ha' ? biz.cities?.name_ha : biz.cities?.name_en,
+        ward_name: biz.wards?.name || '',
       })),
     [rows, language]
   )
@@ -173,6 +176,7 @@ export function useBusiness(businessId) {
           `*,
            categories(id, name_ha, name_en, icon),
            cities(id, name_ha, name_en),
+           wards(id, name),
            business_photos(image_url, sort_order)`
         )
         .eq('id', businessId)
@@ -204,6 +208,7 @@ export function useBusiness(businessId) {
             ...raw,
             category_name: language === 'ha' ? raw.categories?.name_ha : raw.categories?.name_en,
             city_name: language === 'ha' ? raw.cities?.name_ha : raw.cities?.name_en,
+            ward_name: raw.wards?.name || '',
           }
         : null,
     [raw, language]

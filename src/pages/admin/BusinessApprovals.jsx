@@ -20,6 +20,7 @@ const SELECT = `
   *,
   categories(name_ha, name_en),
   cities(name_ha, name_en),
+  wards(name),
   business_photos(image_url, sort_order),
   owner:profiles!businesses_owner_id_fkey(full_name, phone),
   agent:profiles!businesses_referred_by_fkey(full_name, phone)
@@ -244,7 +245,7 @@ function BusinessAdminCard({ business, packages, open, onToggle, onDone }) {
             {business.name} {business.is_verified && <span title={t('verified')}>✓</span>}
           </p>
           <p className="text-sm text-gray-500 truncate">
-            {[pick(business.categories), pick(business.cities)].filter(Boolean).join(' · ')}
+            {[pick(business.categories), business.wards?.name, pick(business.cities)].filter(Boolean).join(' · ')}
           </p>
           <p className="text-xs text-gray-400 mt-1">
             {t(`pkg_${business.package}`)} ·{' '}

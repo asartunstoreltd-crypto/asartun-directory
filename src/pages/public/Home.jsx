@@ -13,6 +13,7 @@ import { useLanguage } from '../../i18n'
 import { useAuth } from '../../contexts/AuthContext'
 import { useCategories } from '../../hooks/useCategories'
 import { useCities } from '../../hooks/useCities'
+import { useWards } from '../../hooks/useWards'
 import { useBusinesses } from '../../hooks/useBusinesses'
 import CategoryIcon from '../../components/business/CategoryIcon'
 import BusinessList from '../../components/business/BusinessList'
@@ -29,6 +30,22 @@ const readSavedCity = () => {
     return localStorage.getItem(CITY_KEY) || ''
   } catch {
     return ''
+  }
+}
+const WARD_KEY = 'asartun-ward'
+const readSavedWard = () => {
+  try {
+    return localStorage.getItem(WARD_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+const saveWard = (value) => {
+  try {
+    if (value) localStorage.setItem(WARD_KEY, value)
+    else localStorage.removeItem(WARD_KEY)
+  } catch {
+    // storage blocked - not a problem
   }
 }
 const saveCity = (value) => {
@@ -68,6 +85,7 @@ function Home() {
   } = useBusinesses(recentFilters)
 
   const [savedCityId, setSavedCityId] = useState(readSavedCity)
+  const [savedWardId, setSavedWardId] = useState(readSavedWard)
   const [searchQuery, setSearchQuery] = useState('')
 
   // The <select> gives text ("3") but ids are numbers (3), so compare as text.
@@ -75,9 +93,22 @@ function Home() {
   const selectedCity = cities.find((c) => String(c.id) === String(savedCityId))
   const selectedCityId = selectedCity ? String(selectedCity.id) : ''
 
+  // Wards of the chosen city. A saved ward that is not in this city is ignored.
+  const { wards } = useWards(selectedCityId)
+  const selectedWard = wards.find((w) => String(w.id) === String(savedWardId))
+  const selectedWardId = selectedWard ? String(selectedWard.id) : ''
+
   const handleCityChange = (value) => {
     setSavedCityId(value)
     saveCity(value)
+    // a ward belongs to one city, so a new city clears the ward
+    setSavedWardId('')
+    saveWard('')
+  }
+
+  const handleWardChange = (value) => {
+    setSavedWardId(value)
+    saveWard(value)
   }
 
   const handleSearch = (e) => {
@@ -85,12 +116,14 @@ function Home() {
     const params = new URLSearchParams()
     if (searchQuery.trim()) params.set('q', searchQuery.trim())
     if (selectedCityId) params.set('city', selectedCityId)
+    if (selectedWardId) params.set('ward', selectedWardId)
     navigate(`/search?${params.toString()}`)
   }
 
   const handleCategoryClick = (categoryId) => {
     const params = new URLSearchParams({ category: String(categoryId) })
     if (selectedCityId) params.set('city', selectedCityId)
+    if (selectedWardId) params.set('ward', selectedWardId)
     navigate(`/search?${params.toString()}`)
   }
 
@@ -170,6 +203,27 @@ function Home() {
               ))}
             </select>
           </div>
+
+          {selectedCityId && wards.length > 0 && (
+            <div>
+              <label htmlFor="home-ward" className="block text-sm font-medium text-gray-700 mb-2">
+                {t('ward')}
+              </label>
+              <select
+                id="home-ward"
+                value={selectedWardId}
+                onChange={(e) => handleWardChange(e.target.value)}
+                className="w-full px-5 py-4 text-lg bg-white border-2 border-gray-200 rounded-2xl focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/30"
+              >
+                <option value="">{t('allWards')}</option>
+                {wards.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <Button type="submit" size="xl" fullWidth>
             {t('search')}

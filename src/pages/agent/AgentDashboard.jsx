@@ -248,7 +248,7 @@ function AgentBusinessCard({ business, code, stat, days }) {
         <div className="min-w-0">
           <h3 className="text-lg font-bold text-gray-900 truncate">{business.name}</h3>
           <p className="text-sm text-gray-500">
-            {[business.category_name, business.city_name].filter(Boolean).join(' · ')}
+            {[business.category_name, business.ward_name, business.city_name].filter(Boolean).join(' · ')}
           </p>
         </div>
         <span

@@ -73,7 +73,7 @@ function BusinessDetail() {
 
   // Add the city only if the address does not already say it
   const address = business.address || ''
-  const cityName = business.city_name || ''
+  const cityName = [business.ward_name, business.city_name].filter(Boolean).join(', ')
   const cityAlreadyInAddress = cityName && address.toLowerCase().includes(cityName.toLowerCase())
   const place = [address, cityAlreadyInAddress ? '' : cityName].filter(Boolean).join(', ')
   const telDigits = business.phone ? business.phone.replace(/[^\d+]/g, '') : ''

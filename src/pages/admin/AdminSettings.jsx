@@ -17,6 +17,8 @@ const inputClass = 'w-full px-3 py-3 bg-white border-2 border-gray-200 rounded-x
 function AdminSettings() {
   const { t } = useLanguage()
   const [cities, setCities] = useState([])
+  const [wardCityId, setWardCityId] = useState('')
+  const [wards, setWards] = useState([])
   const [categories, setCategories] = useState([])
   const [packages, setPackages] = useState([])
   const [rates, setRates] = useState(null)
@@ -24,13 +26,14 @@ function AdminSettings() {
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
-    const [c, k, p, r] = await Promise.all([
+    const [c, k, p, r, w] = await Promise.all([
       supabase.from('cities').select('id, name_ha, name_en, is_active').order('id'),
       supabase.from('categories').select('id, name_ha, name_en, icon, sort_order, is_active').order('sort_order').order('id'),
       supabase.from('packages').select('id, name, price, duration_days, is_active').order('price'),
       supabase.from('commission_settings').select('per_approved_business, per_paid_period').eq('id', 1).maybeSingle(),
+      supabase.from('wards').select('id, city_id, name, is_active').order('name'),
     ])
-    const failed = [c, k, p, r].find((x) => x.error)
+    const failed = [c, k, p, r, w].find((x) => x.error)
     if (failed) {
       console.error('Settings load error:', failed.error.message)
       setError(`${t('errorOccurred')}. ${t('checkConnection')}.`)
@@ -41,6 +44,7 @@ function AdminSettings() {
     setCategories(k.data || [])
     setPackages(p.data || [])
     setRates(r.data || null)
+    setWards(w.data || [])
     setLoading(false)
   }, [t])
 
@@ -83,6 +87,38 @@ function AdminSettings() {
             newRow={{ name_ha: '', name_en: '', is_active: true }}
             onSaved={load}
           />
+
+          <section className="bg-white rounded-2xl border border-gray-200 p-4 space-y-3">
+            <h2 className="text-lg font-bold text-gray-900">{t('admWardsTitle')}</h2>
+            <p className="text-sm text-gray-600">{t('admWardsNote')}</p>
+            <select
+              aria-label={t('admSelectLga')}
+              value={wardCityId}
+              onChange={(e) => setWardCityId(e.target.value)}
+              className={inputClass}
+            >
+              <option value="">{t('admSelectLga')}</option>
+              {cities.map((c) => (
+                <option key={c.id} value={c.id}>{c.name_en}</option>
+              ))}
+            </select>
+            {wardCityId && (
+              <TableEditor
+                key={wardCityId}
+                title=""
+                table="wards"
+                rows={wards.filter((x) => String(x.city_id) === String(wardCityId))}
+                fields={[
+                  { key: 'name', label: t('admWardName'), type: 'text', required: true },
+                  { key: 'is_active', label: t('admActive'), type: 'bool' },
+                ]}
+                newRow={{ name: '', is_active: true }}
+                extra={{ city_id: Number(wardCityId) }}
+                bare
+                onSaved={load}
+              />
+            )}
+          </section>
 
           <TableEditor
             title={t('admCategoriesTitle')}
@@ -170,12 +206,12 @@ function CommissionForm({ rates, onSaved }) {
  * readOnly, required, min, max. newRow = values of the "add" form (omit to
  * hide the add form).
  */
-function TableEditor({ title, table, rows, fields, newRow, onSaved }) {
+function TableEditor({ title, table, rows, fields, newRow, extra, bare, onSaved }) {
   const { t } = useLanguage()
 
   return (
-    <section className="bg-white rounded-2xl border border-gray-200 p-4 space-y-4">
-      <h2 className="text-lg font-bold text-gray-900">{title}</h2>
+    <section className={bare ? 'space-y-4' : 'bg-white rounded-2xl border border-gray-200 p-4 space-y-4'}>
+      {title && <h2 className="text-lg font-bold text-gray-900">{title}</h2>}
       <ul className="space-y-4">
         {rows.map((row) => (
           <EditorRow key={row.id} table={table} fields={fields} initial={row} onSaved={onSaved} />
@@ -185,14 +221,14 @@ function TableEditor({ title, table, rows, fields, newRow, onSaved }) {
       {newRow && (
         <div className="border-t border-gray-100 pt-4 space-y-2">
           <p className="font-semibold text-gray-900">{t('admAdd')}</p>
-          <EditorRow table={table} fields={fields} initial={newRow} onSaved={onSaved} isNew />
+          <EditorRow table={table} fields={fields} initial={newRow} extra={extra} onSaved={onSaved} isNew />
         </div>
       )}
     </section>
   )
 }
 
-function EditorRow({ table, fields, initial, onSaved, isNew }) {
+function EditorRow({ table, fields, initial, extra, onSaved, isNew }) {
   const { t } = useLanguage()
   const [values, setValues] = useState(initial)
   const [busy, setBusy] = useState(false)
@@ -235,7 +271,7 @@ function EditorRow({ table, fields, initial, onSaved, isNew }) {
     }
     setBusy(true)
     const query = isNew
-      ? supabase.from(table).insert(payload).select('id')
+      ? supabase.from(table).insert({ ...payload, ...(extra || {}) }).select('id')
       : supabase.from(table).update(payload).eq('id', initial.id).select('id')
     const { data, error } = await query
     setBusy(false)

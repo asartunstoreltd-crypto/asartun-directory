@@ -10,6 +10,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useLanguage } from '../../i18n'
 import { useCategories } from '../../hooks/useCategories'
 import { useCities } from '../../hooks/useCities'
+import { useWards } from '../../hooks/useWards'
 import { useBusinesses } from '../../hooks/useBusinesses'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import CategoryIcon from '../../components/business/CategoryIcon'
@@ -26,6 +27,7 @@ function Search() {
   // Choices that live in the address bar
   const q = params.get('q') || ''
   const cityId = params.get('city') || ''
+  const wardId = params.get('ward') || ''
   const categoryId = params.get('category') || ''
 
   const [text, setText] = useState(q) // what is typed in the box
@@ -33,11 +35,12 @@ function Search() {
 
   const { categories } = useCategories()
   const { cities } = useCities()
+  const { wards } = useWards(cityId)
 
   // Keep the box in step with the address (back button, shared link)
   useEffect(() => setText(q), [q])
   // New search or filter -> start again from the first page
-  useEffect(() => setPage(1), [q, cityId, categoryId])
+  useEffect(() => setPage(1), [q, cityId, wardId, categoryId])
 
   // If the words match a category name (e.g. "pharmacy"), include that category
   const searchCategoryIds = useMemo(() => {
@@ -54,9 +57,10 @@ function Search() {
       searchCategoryIds,
       categoryId: categoryId ? Number(categoryId) : undefined,
       cityId: cityId ? Number(cityId) : undefined,
+      wardId: wardId ? Number(wardId) : undefined,
       limit: PAGE_SIZE * page,
     }),
-    [q, searchCategoryIds, categoryId, cityId, page]
+    [q, searchCategoryIds, categoryId, cityId, wardId, page]
   )
 
   const { businesses, loading, totalCount, hasMore, error } = useBusinesses(filters)
@@ -73,7 +77,16 @@ function Search() {
     setParam('q', text.trim())
   }
 
-  const hasFilters = Boolean(q || cityId || categoryId)
+  const hasFilters = Boolean(q || cityId || wardId || categoryId)
+
+  // A ward belongs to one city, so changing the city clears the ward
+  const handleCityChange = (value) => {
+    const next = new URLSearchParams(params)
+    if (value) next.set('city', String(value))
+    else next.delete('city')
+    next.delete('ward')
+    setParams(next, { replace: true })
+  }
 
   return (
     <div className="space-y-5">
@@ -100,7 +113,7 @@ function Search() {
         <select
           id="search-city"
           value={cityId}
-          onChange={(e) => setParam('city', e.target.value)}
+          onChange={(e) => handleCityChange(e.target.value)}
           className="w-full px-4 py-3 text-lg bg-white border-2 border-gray-200 rounded-2xl focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/30"
         >
           <option value="">{t('allCities')}</option>
@@ -109,6 +122,26 @@ function Search() {
           ))}
         </select>
       </div>
+
+      {/* Ward (only after a city is chosen and it has wards) */}
+      {cityId && wards.length > 0 && (
+        <div>
+          <label htmlFor="search-ward" className="block text-sm font-medium text-gray-700 mb-2">
+            {t('ward')}
+          </label>
+          <select
+            id="search-ward"
+            value={wardId}
+            onChange={(e) => setParam('ward', e.target.value)}
+            className="w-full px-4 py-3 text-lg bg-white border-2 border-gray-200 rounded-2xl focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/30"
+          >
+            <option value="">{t('allWards')}</option>
+            {wards.map((w) => (
+              <option key={w.id} value={w.id}>{w.name}</option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {/* Categories (tap again to remove the choice) */}
       <div>

@@ -13,6 +13,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useLanguage } from '../../i18n'
 import { useCategories } from '../../hooks/useCategories'
 import { useCities } from '../../hooks/useCities'
+import { useWards } from '../../hooks/useWards'
 import { safeHttpUrl } from '../../utils/format'
 import Input from '../../components/common/Input'
 import Button from '../../components/common/Button'
@@ -23,6 +24,7 @@ const EMPTY = {
   name: '',
   category_id: '',
   city_id: '',
+  ward_id: '',
   address: '',
   phone: '',
   whatsapp: '',
@@ -59,6 +61,7 @@ function BusinessForm() {
   const { cities } = useCities()
 
   const [form, setForm] = useState(EMPTY)
+  const { wards } = useWards(form.city_id)
   const [photos, setPhotos] = useState([])
   const [meta, setMeta] = useState(null) // status, package, expires_at (read only)
   const [loading, setLoading] = useState(isEdit)
@@ -92,6 +95,7 @@ function BusinessForm() {
       name: data.name || '',
       category_id: data.category_id ? String(data.category_id) : '',
       city_id: data.city_id ? String(data.city_id) : '',
+      ward_id: data.ward_id ? String(data.ward_id) : '',
       address: data.address || '',
       phone: data.phone || '',
       whatsapp: data.whatsapp || '',
@@ -134,7 +138,9 @@ function BusinessForm() {
   }
 
   const handleChange = (e) => {
-    setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
+    const { name, value } = e.target
+    // A ward belongs to one city, so choosing another city clears the ward
+    setForm((f) => (name === 'city_id' ? { ...f, city_id: value, ward_id: '' } : { ...f, [name]: value }))
     setSaved(false)
   }
 
@@ -161,6 +167,7 @@ function BusinessForm() {
       name: form.name.trim(),
       category_id: Number(form.category_id),
       city_id: Number(form.city_id),
+      ward_id: form.ward_id ? Number(form.ward_id) : null,
       address: form.address.trim() || null,
       phone: form.phone.trim(),
       whatsapp: form.whatsapp.trim() || null,
@@ -315,6 +322,30 @@ function BusinessForm() {
           </select>
           {errors.city_id && <p className="mt-1 text-sm text-red-600">{errors.city_id}</p>}
         </div>
+
+        {form.city_id && wards.length > 0 && (
+          <div>
+            <label htmlFor="ward_id" className="block text-sm font-medium text-gray-700 mb-2">
+              {t('businessWard')}
+            </label>
+            <select
+              id="ward_id"
+              name="ward_id"
+              value={form.ward_id}
+              onChange={handleChange}
+              disabled={saving || readOnly}
+              className={`${selectClass} border-gray-200`}
+            >
+              <option value="">{t('selectWard')}</option>
+              {wards.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-sm text-gray-500">{t('wardHelp')}</p>
+          </div>
+        )}
 
         <Input
           label={t('businessAddress')}

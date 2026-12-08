@@ -187,7 +187,7 @@ function OwnerBusinessCard({ business, stat, days }) {
         <div className="min-w-0">
           <h2 className="text-lg font-bold text-gray-900 truncate">{business.name}</h2>
           <p className="text-sm text-gray-500">
-            {[business.category_name, business.city_name].filter(Boolean).join(' · ')}
+            {[business.category_name, business.ward_name, business.city_name].filter(Boolean).join(' · ')}
           </p>
         </div>
         <span
