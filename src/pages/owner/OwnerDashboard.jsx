@@ -15,6 +15,9 @@ import BusinessStats from '../../components/stats/BusinessStats'
 import { getExpiryInfo } from '../../utils/format'
 import Button from '../../components/common/Button'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
+import ShareQr from '../../components/business/ShareQr'
+import ProfileCompleteness from '../../components/business/ProfileCompleteness'
+import ExpiryNotice from '../../components/business/ExpiryNotice'
 
 const STATUS_STYLE = {
   approved: 'bg-green-100 text-green-800',
@@ -217,12 +220,14 @@ function OwnerBusinessCard({ business, stat, days }) {
         </div>
       </dl>
 
-      {business.status === 'approved' && expiry.isExpired && (
-        <div className="p-3 rounded-xl bg-red-50 text-red-700 text-sm">{t('listingExpiredNotice')}</div>
-      )}
+      <ExpiryNotice business={business} mode="owner" />
+
+      <ProfileCompleteness business={business} onEdit={() => navigate(`/owner/edit/${business.id}`)} />
 
       {/* Results: only for live listings */}
       {isLive && <BusinessStats stat={stat} businessId={business.id} days={days} />}
+
+      {isLive && <ShareQr business={business} />}
 
       <div className="grid grid-cols-2 gap-3">
         <Button variant="outline" size="md" fullWidth onClick={() => navigate(`/owner/edit/${business.id}`)}>

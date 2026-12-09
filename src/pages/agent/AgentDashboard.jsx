@@ -18,6 +18,9 @@ import BusinessStats from '../../components/stats/BusinessStats'
 import { formatNaira, formatPhoneForLink, getExpiryInfo } from '../../utils/format'
 import Button from '../../components/common/Button'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
+import ShareQr from '../../components/business/ShareQr'
+import ProfileCompleteness from '../../components/business/ProfileCompleteness'
+import ExpiryNotice from '../../components/business/ExpiryNotice'
 
 const STATUS_STYLE = {
   approved: 'bg-green-100 text-green-800',
@@ -289,7 +292,13 @@ function AgentBusinessCard({ business, code, stat, days }) {
       )}
 
       {/* Results of this business: show them to the owner when you ask for renewal */}
+      <ExpiryNotice business={business} mode="agent" />
+
+      <ProfileCompleteness business={business} onEdit={() => navigate(`/agent/edit/${business.id}`)} />
+
       {isLive && <BusinessStats compact stat={stat} businessId={business.id} days={days} />}
+
+      {isLive && <ShareQr business={business} />}
 
       <div className="grid grid-cols-2 gap-3">
         {canEdit ? (

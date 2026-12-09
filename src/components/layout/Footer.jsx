@@ -4,7 +4,7 @@
  *
  * Put your real details in .env (and in Vercel > Settings > Environment Variables):
  *   VITE_WHATSAPP_NUMBER=08012345678      (your WhatsApp number)
- *   VITE_OFFICE_ADDRESS=No. 1 Example Road, Birnin Kebbi
+ *   VITE_OFFICE_ADDRESS=No. 1 Example Road, Argungu
  * Nothing is shown for a detail that is not filled in.
  */
 import React from 'react'
@@ -60,6 +60,8 @@ function Footer() {
                 <Link to="/login" className={linkClass}>{t('login')}</Link>
               )}
               <Link to="/search" className={linkClass}>{t('search')}</Link>
+              <Link to="/about" className={linkClass}>{t('aboutTitle')}</Link>
+              <Link to="/verification" className={linkClass}>{t('verifTitle')}</Link>
             </nav>
           </div>
 
@@ -69,7 +71,7 @@ function Footer() {
             <p className="text-gray-600 text-sm mb-3">
               Asartun Store Limited
               <br />
-              {ADDRESS || 'Birnin Kebbi, Kebbi State, Nigeria'}
+              {ADDRESS || 'Argungu, Kebbi State, Nigeria'}
             </p>
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
               {WHATSAPP && (

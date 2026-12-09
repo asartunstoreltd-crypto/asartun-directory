@@ -16,6 +16,7 @@ function AdminDashboard() {
   const { t } = useLanguage()
   const { profile } = useAuth()
   const [stats, setStats] = useState(null)
+  const [openReports, setOpenReports] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -29,6 +30,12 @@ function AdminDashboard() {
     } else {
       setStats(data?.[0] || null)
     }
+    // open public reports (0 if phase13-reports.sql is not run yet)
+    const { count } = await supabase
+      .from('business_reports')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'open')
+    setOpenReports(count || 0)
     setLoading(false)
   }, [t])
 
@@ -50,6 +57,7 @@ function AdminDashboard() {
   const tiles = [
     { to: '/admin/business-approvals', icon: '🏪', label: t('admNavBusinesses'), badge: n('pending') },
     { to: '/admin/agents', icon: '🧑‍💼', label: t('admNavAgents'), badge: 0 },
+    { to: '/admin/reports', icon: '🚩', label: t('admNavReports'), badge: openReports },
     { to: '/admin/settings', icon: '⚙️', label: t('admNavSettings'), badge: 0 },
   ]
 
@@ -110,7 +118,7 @@ function AdminDashboard() {
 
       <AdminActivity />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {tiles.map((tile) => (
           <Link
             key={tile.to}

@@ -282,7 +282,7 @@ function BusinessCard({ business, compact = false, onView }) {
           {/* WhatsApp Button */}
           {business.whatsapp && (
             <a
-              href={`https://wa.me/${formatPhoneForLink(business.whatsapp)}`}
+              href={`https://wa.me/${formatPhoneForLink(business.whatsapp)}?text=${encodeURIComponent(t('whatsappGreeting').replace('{name}', business.name))}`}
               target="_blank"
               rel="noopener noreferrer"
               onClick={handleWhatsAppClick}

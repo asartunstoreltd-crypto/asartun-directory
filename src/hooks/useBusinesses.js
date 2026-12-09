@@ -9,6 +9,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useLanguage } from '../i18n'
+import { HIDE_EXPIRED_LISTINGS } from '../config/listings'
 
 const LIST_SELECT = `
   *,
@@ -60,11 +61,10 @@ export function useBusinesses(filters = {}) {
 
       let query = supabase.from('businesses').select(LIST_SELECT, { count: 'exact' })
 
-      // Public rule: only approved and not expired
+      // Public rule: only approved (and not expired, if HIDE_EXPIRED_LISTINGS is on)
       if (!f.includeAll) {
-        query = query
-          .eq('status', 'approved')
-          .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
+        query = query.eq('status', 'approved')
+        if (HIDE_EXPIRED_LISTINGS) query = query.or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
       } else if (f.status) {
         query = query.eq('status', f.status)
       }
@@ -170,7 +170,7 @@ export function useBusiness(businessId) {
       setLoading(true)
       setError(null)
 
-      const { data, error: err } = await supabase
+      let detailQuery = supabase
         .from('businesses')
         .select(
           `*,
@@ -181,8 +181,8 @@ export function useBusiness(businessId) {
         )
         .eq('id', businessId)
         .eq('status', 'approved')
-        .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
-        .maybeSingle() // returns null (not an error) when nothing is found
+      if (HIDE_EXPIRED_LISTINGS) detailQuery = detailQuery.or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
+      const { data, error: err } = await detailQuery.maybeSingle() // returns null (not an error) when nothing is found
 
       if (cancelled) return
       if (err) {

@@ -8,7 +8,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLanguage } from '../../i18n'
 import { useBusiness, trackBusinessEvent } from '../../hooks/useBusinesses'
 import { usePageTitle } from '../../hooks/usePageTitle'
-import { formatPhone, formatPhoneForLink, safeHttpUrl } from '../../utils/format'
+import { formatDate, formatPhone, formatPhoneForLink, safeHttpUrl } from '../../utils/format'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
 import CategoryIcon from '../../components/business/CategoryIcon'
 
@@ -73,17 +73,19 @@ function BusinessDetail() {
 
   // Add the city only if the address does not already say it
   const address = business.address || ''
-  const cityName = [business.ward_name, business.city_name].filter(Boolean).join(', ')
+  const cityName = business.city_name || ''
   const cityAlreadyInAddress = cityName && address.toLowerCase().includes(cityName.toLowerCase())
-  const place = [address, cityAlreadyInAddress ? '' : cityName].filter(Boolean).join(', ')
+  const place = [address, business.ward_name, cityAlreadyInAddress ? '' : cityName].filter(Boolean).join(', ')
   const telDigits = business.phone ? business.phone.replace(/[^\d+]/g, '') : ''
   const waNumber = business.whatsapp ? formatPhoneForLink(business.whatsapp) : ''
 
   const handleShare = async () => {
-    const url = window.location.href
+    // clean address: no search words or # parts
+    const url = `${window.location.origin}/business/${business.id}`
+    const text = t('shareMessage').replace('{name}', business.name)
     try {
       if (navigator.share) {
-        await navigator.share({ title: business.name, url })
+        await navigator.share({ title: business.name, text, url })
       } else {
         await navigator.clipboard.writeText(url)
         setCopied(true)
@@ -149,7 +151,15 @@ function BusinessDetail() {
           )}
         </div>
         {business.is_verified && (
-          <p className="text-sm text-green-700">{t('verifiedExplain')}</p>
+          <div className="text-sm text-green-700 space-y-1">
+            <p>
+              {business.verification_method ? t(`verifiedBy_${business.verification_method}`) : t('verifiedExplain')}
+              {business.verified_at && ` ${t('verifiedOn')} ${formatDate(business.verified_at)}.`}
+            </p>
+            <Link to="/verification" className="font-medium underline">
+              {t('verifHowLink')}
+            </Link>
+          </div>
         )}
         <h1 className="text-2xl font-bold text-gray-900">{business.name}</h1>
       </header>
@@ -168,7 +178,7 @@ function BusinessDetail() {
         )}
         {waNumber && (
           <a
-            href={`https://wa.me/${waNumber}`}
+            href={`https://wa.me/${waNumber}?text=${encodeURIComponent(t('whatsappGreeting').replace('{name}', business.name))}`}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackBusinessEvent(business.id, 'whatsapp')}

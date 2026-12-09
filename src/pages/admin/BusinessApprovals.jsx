@@ -10,7 +10,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabaseClient'
 import { useLanguage } from '../../i18n'
-import { formatPhone, safeHttpUrl } from '../../utils/format'
+import { formatPhone, formatPhoneForLink, safeHttpUrl } from '../../utils/format'
+import { getRenewalState, reminderText } from '../../utils/renewal'
 import AdminPage from '../../components/admin/AdminPage'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
 
@@ -175,9 +176,12 @@ function BusinessAdminCard({ business, packages, open, onToggle, onDone }) {
   const [reason, setReason] = useState('')
   const [rejecting, setRejecting] = useState(false)
   const [pkg, setPkg] = useState(business.package || 'free_trial')
+  const [method, setMethod] = useState('visit') // how the admin verified the business
 
   const pick = (row) => (row ? (language === 'ha' ? row.name_ha : row.name_en) : '')
   const left = daysLeftOf(business.expires_at)
+  const renewal = getRenewalState(business) // null when no reminder is needed
+  const reminderNumber = formatPhoneForLink(business.whatsapp || business.phone || business.owner?.phone || '')
   const chosenPackage = packages.find((p) => p.name === pkg)
   const renewDays = chosenPackage?.duration_days || 30
   const photos = [...(business.business_photos || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
@@ -221,7 +225,7 @@ function BusinessAdminCard({ business, packages, open, onToggle, onDone }) {
   const backToPending = () => run(() => update({ status: 'pending' }), 'admSaved')
   const setVerified = (value) => {
     if (value && !window.confirm(t('admConfirmVerify'))) return
-    run(() => update({ is_verified: value }), 'admSaved')
+    run(() => update(value ? { is_verified: true, verification_method: method } : { is_verified: false, verification_method: null }), 'admSaved')
   }
   const renew = (days) => {
     if (days > 0 && !window.confirm(t('admConfirmRenew'))) return
@@ -349,6 +353,25 @@ function BusinessAdminCard({ business, packages, open, onToggle, onDone }) {
           {/* Verified */}
           <section className="space-y-2">
             <p className="text-xs text-gray-500">{t('admVerifiedNote')}</p>
+            {business.is_verified && (
+              <p className="text-sm text-green-700">
+                ✓ {business.verification_method ? t(`verifiedBy_${business.verification_method}`) : t('verifiedExplain')}
+                {business.verified_at && ` ${t('verifiedOn')} ${dateOf(business.verified_at)}.`}
+              </p>
+            )}
+            {!business.is_verified && (
+              <select
+                aria-label={t('admVerifyMethod')}
+                value={method}
+                onChange={(e) => setMethod(e.target.value)}
+                disabled={busy}
+                className="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-xl"
+              >
+                <option value="visit">{t('verifMethodVisitTitle')}</option>
+                <option value="phone">{t('verifMethodPhoneTitle')}</option>
+                <option value="documents">{t('verifMethodDocumentsTitle')}</option>
+              </select>
+            )}
             {business.is_verified ? (
               <button type="button" disabled={busy} onClick={() => setVerified(false)} className="px-5 py-3 rounded-xl bg-gray-100 text-gray-800 font-semibold hover:bg-gray-200 disabled:opacity-50">
                 {t('admRemoveVerified')}
@@ -367,6 +390,17 @@ function BusinessAdminCard({ business, packages, open, onToggle, onDone }) {
               {t('admExpiresOn')}: <strong>{dateOf(business.expires_at)}</strong>
               {left !== null && ` (${left <= 0 ? t('expired') : `${t('daysLeft')}: ${left}`})`}
             </p>
+            {renewal && reminderNumber && (
+              <a
+                href={`https://wa.me/${reminderNumber}?text=${encodeURIComponent(reminderText(t, business, renewal))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center gap-2 px-4 py-3 font-semibold rounded-xl bg-[#25D366] text-white hover:bg-[#128C7E] active:scale-95"
+              >
+                <span aria-hidden="true">💬</span>
+                {t('remindOwner')}
+              </a>
+            )}
             <label htmlFor={`pkg-${business.id}`} className="sr-only">{t('package')}</label>
             <select
               id={`pkg-${business.id}`}
