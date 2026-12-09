@@ -43,7 +43,8 @@ function wrapText(ctx, text, maxWidth, maxLines) {
 async function drawPoster(business, url, texts) {
   const QRCode = (await import('qrcode')).default
   const qrCanvas = document.createElement('canvas')
-  await QRCode.toCanvas(qrCanvas, url, { width: 720, margin: 1, errorCorrectionLevel: 'M' })
+  // the code opens the page with ?src=qr so the owner can see how many came from the poster
+  await QRCode.toCanvas(qrCanvas, `${url}?src=qr`, { width: 720, margin: 1, errorCorrectionLevel: 'M' })
 
   const W = 1080
   const H = 1440

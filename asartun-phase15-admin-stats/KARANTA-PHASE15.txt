@@ -1,0 +1,24 @@
+PHASE 15 - ADMIN YANA GANIN KIRA, WHATSAPP DA QR
+
+DOLE A YI KAFIN WANNAN: Phase 14 (phase14-qr-stats.sql da fayilolin src ɗinsa) ya riga ya yi aiki.
+
+TSARI
+1) Supabase SQL Editor: gudanar da  phase15-admin-stats.sql  (ana iya sau biyu).
+2) Kwafa  src/components/stats/AdminActivity.jsx  cikin aikinku (maye gurbin).
+3) BusinessApprovals.jsx:
+   - Idan har yanzu bai canza ba tun Phase 6: kwafa  src/pages/admin/BusinessApprovals.jsx  (maye gurbin).
+   - Idan kun canza shi a Phase 7-13: KADA ku maye gurbinsa. Ku bi BusinessApprovals.diff
+     (ƙananan canje-canje 5 ne kawai: `statsById`, `useEffect` na rpc, `stat={...}`, `stat` a cikin function ɗin card, da layin ƙididdiga).
+4) npm run build
+
+ABIN DA ADMIN ZAI GANI
+- Shafin /admin > "Ayyuka": Tuntuɓa, Kira, WhatsApp, Kallo, "Waɗanda suka shigo ta QR", Sababbin kasuwanci (kowanne yana da kibiya idan an kwatanta da lokacin baya, sai QR).
+- "Kasuwancin da aka fi tuntuɓa": yanzu yana nuna 📞 kira · 💬 WhatsApp · 👁 kallo na kowane kasuwanci.
+- Jerin kasuwanci (/admin/business-approvals): kowane kasuwanci da aka amince da shi yana da layi: 📞 kira · 💬 WhatsApp · 👁 kallo · 📷 QR (kwana 30 na ƙarshe).
+
+GWAJI
+ [ ] Admin: /admin yana nuna Kira da WhatsApp daban, da QR
+ [ ] Admin: a jerin kasuwanci, kasuwancin da aka amince da shi yana da layin 📞 💬 👁 📷
+ [ ] Buɗe shafin kasuwanci a incognito, danna Kira -> sake duba admin: kira ya ƙaru da 1
+ [ ] Buɗe  /business/ID?src=qr  a incognito -> 📷 ya ƙaru da 1
+ [ ] Mutum wanda ba admin ba: rpc('admin_business_stats') -> kuskure "Admin only"

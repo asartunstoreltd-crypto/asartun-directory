@@ -31,6 +31,11 @@ function BusinessStats({ stat, businessId, days, compact = false }) {
         </div>
       </div>
 
+      <p className="text-sm text-gray-600">
+        <span aria-hidden="true">📷 </span>
+        {t('statsFromQr')}: <span className="font-semibold text-gray-900">{Number(s.qr_views || 0)}</span>
+      </p>
+
       {noContactsTip && (
         <p className="text-sm text-accent-700 bg-accent-50 rounded-xl p-3">{t('tipNoContacts')}</p>
       )}

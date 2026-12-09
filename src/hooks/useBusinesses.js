@@ -273,7 +273,7 @@ export function useBusinessStats(businessId) {
  * A "view" is counted once per person per browser session,
  * so refreshing the page does not inflate the numbers.
  */
-export async function trackBusinessEvent(businessId, eventType) {
+export async function trackBusinessEvent(businessId, eventType, source) {
   if (!businessId) return
 
   if (eventType === 'view') {
@@ -289,6 +289,7 @@ export async function trackBusinessEvent(businessId, eventType) {
   const { error } = await supabase.from('business_events').insert({
     business_id: businessId,
     event_type: eventType,
+    ...(source ? { source } : {}), // 'qr' when the visitor came from the printed QR (phase14)
   })
   if (error) console.error('Error tracking event:', error.message)
 }

@@ -268,6 +268,8 @@ export const en = {
   verifiedOn: 'Done on',
   verifHowLink: 'How we verify',
   admVerifyMethod: 'How it was verified',
+  statsFromQr: 'Opened from QR',
+  statsAfterApproval: 'Results (calls, WhatsApp, views) and the QR will show here after your business is approved.',
   aboutTitle: 'About us',
   aboutWho: 'Asartun Directory belongs to Asartun Store Limited, in Argungu, Kebbi State. We built it so small businesses and tradespeople in Kebbi can be found by the public, especially those who are not widely known.',
   aboutWhatTitle: 'What we do',

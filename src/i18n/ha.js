@@ -271,6 +271,8 @@ export const ha = {
   verifiedOn: 'An yi hakan a ranar',
   verifHowLink: 'Yadda muke tabbatarwa',
   admVerifyMethod: 'Yadda aka tabbatar',
+  statsFromQr: 'Waɗanda suka shigo ta QR',
+  statsAfterApproval: 'Ƙididdiga (kira, WhatsApp, dubawa) da QR za su bayyana a nan bayan an amince da kasuwancinka.',
   aboutTitle: 'Game da mu',
   aboutWho: 'Asartun Directory na Asartun Store Limited ne, a Argungu, Jihar Kebbi. Mun gina shi ne don ƙananan \'yan kasuwa da masu sana\'a a Kebbi su bayyana ga jama\'a, musamman waɗanda ba a san su sosai ba.',
   aboutWhatTitle: 'Abin da muke yi',

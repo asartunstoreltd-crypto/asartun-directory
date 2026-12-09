@@ -1,0 +1,57 @@
+--- /home/claude/p6/src/pages/admin/BusinessApprovals.jsx	2026-12-07 19:21:44.000000000 +0000
++++ src/pages/admin/BusinessApprovals.jsx	2026-12-09 17:01:54.990879815 +0000
+@@ -42,6 +42,7 @@
+   const [search, setSearch] = useState('')
+   const [rows, setRows] = useState([])
+   const [packages, setPackages] = useState([])
++  const [statsById, setStatsById] = useState({}) // phase15: calls / WhatsApp / QR of each business (last 30 days)
+   const [loading, setLoading] = useState(true)
+   const [error, setError] = useState('')
+   const [notice, setNotice] = useState('')
+@@ -87,6 +88,17 @@
+       .then(({ data }) => setPackages(data || []))
+   }, [])
+ 
++  // phase15: numbers of every business for admin (last 30 days)
++  useEffect(() => {
++    supabase.rpc('admin_business_stats', { p_days: 30 }).then(({ data, error: err }) => {
++      if (err) {
++        console.error('Admin business stats error:', err.message)
++        return
++      }
++      setStatsById(Object.fromEntries((data || []).map((r) => [r.business_id, r])))
++    })
++  }, [])
++
+   const visible = useMemo(() => {
+     const term = search.trim().toLowerCase()
+     if (!term) return rows
+@@ -157,6 +169,7 @@
+               business={business}
+               packages={packages}
+               open={openId === business.id}
++              stat={statsById[business.id]}
+               onToggle={() => setOpenId(openId === business.id ? null : business.id)}
+               onDone={handleDone}
+             />
+@@ -167,7 +180,7 @@
+   )
+ }
+ 
+-function BusinessAdminCard({ business, packages, open, onToggle, onDone }) {
++function BusinessAdminCard({ business, packages, stat, open, onToggle, onDone }) {
+   const { t, language } = useLanguage()
+   const [busy, setBusy] = useState(false)
+   const [message, setMessage] = useState('')
+@@ -250,6 +263,11 @@
+             {t(`pkg_${business.package}`)} ·{' '}
+             {left === null ? '—' : left <= 0 ? t('expired') : `${t('daysLeft')}: ${left}`}
+           </p>
++          {business.status === 'approved' && (
++            <p className="text-xs text-gray-600 mt-1">
++              <span aria-hidden="true">📞</span> {Number(stat?.calls || 0)} · <span aria-hidden="true">💬</span> {Number(stat?.whatsapp || 0)} · <span aria-hidden="true">👁</span> {Number(stat?.views || 0)} · <span aria-hidden="true">📷</span> {Number(stat?.qr_views || 0)}
++            </p>
++          )}
+         </div>
+         <span className={`flex-shrink-0 px-3 py-1 rounded-full text-sm font-medium ${STATUS_STYLE[business.status] || 'bg-gray-100'}`}>
+           {statusLabel}

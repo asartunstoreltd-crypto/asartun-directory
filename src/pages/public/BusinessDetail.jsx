@@ -4,18 +4,21 @@
  * Route: /business/:id
  */
 import React, { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useLanguage } from '../../i18n'
 import { useBusiness, trackBusinessEvent } from '../../hooks/useBusinesses'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { formatDate, formatPhone, formatPhoneForLink, safeHttpUrl } from '../../utils/format'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
 import CategoryIcon from '../../components/business/CategoryIcon'
+import ReportButton from '../../components/business/ReportButton'
 
 function BusinessDetail() {
   const { id } = useParams()
   const { t, language } = useLanguage()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const fromQr = searchParams.get('src') === 'qr'
   const { business, loading } = useBusiness(id)
 
   const [activePhoto, setActivePhoto] = useState(0)
@@ -24,8 +27,8 @@ function BusinessDetail() {
   // Count one view when the business has loaded
   const businessId = business?.id
   useEffect(() => {
-    if (businessId) trackBusinessEvent(businessId, 'view')
-  }, [businessId])
+    if (businessId) trackBusinessEvent(businessId, 'view', fromQr ? 'qr' : undefined)
+  }, [businessId, fromQr])
 
   // Browser tab: "Business name | Asartun Directory"
   usePageTitle(business ? `${business.name} | ${t('appName')}` : null)
@@ -241,6 +244,8 @@ function BusinessDetail() {
           {copied ? t('linkCopied') : t('shareBusiness')}
         </button>
       </div>
+
+      <ReportButton key={business.id} businessId={business.id} />
     </article>
   )
 }

@@ -18,6 +18,7 @@ import LoadingSpinner from '../../components/common/LoadingSpinner'
 import ShareQr from '../../components/business/ShareQr'
 import ProfileCompleteness from '../../components/business/ProfileCompleteness'
 import ExpiryNotice from '../../components/business/ExpiryNotice'
+import { HIDE_EXPIRED_LISTINGS } from '../../config/listings'
 
 const STATUS_STYLE = {
   approved: 'bg-green-100 text-green-800',
@@ -175,7 +176,9 @@ function OwnerBusinessCard({ business, stat, days }) {
   const navigate = useNavigate()
   const { t } = useLanguage()
   const expiry = getExpiryInfo(business.expires_at)
-  const isLive = business.status === 'approved' && !expiry.isExpired
+  const isApproved = business.status === 'approved'
+  // the public page can be opened (an expired business is still shown unless HIDE_EXPIRED_LISTINGS is on)
+  const isPublic = isApproved && (!HIDE_EXPIRED_LISTINGS || !expiry.isExpired)
 
   const statusLabel =
     business.status === 'approved'
@@ -224,16 +227,20 @@ function OwnerBusinessCard({ business, stat, days }) {
 
       <ProfileCompleteness business={business} onEdit={() => navigate(`/owner/edit/${business.id}`)} />
 
-      {/* Results: only for live listings */}
-      {isLive && <BusinessStats stat={stat} businessId={business.id} days={days} />}
+      {/* Results and QR: for every approved business (they start after approval) */}
+      {isApproved ? (
+        <BusinessStats stat={stat} businessId={business.id} days={days} />
+      ) : (
+        <p className="text-sm text-gray-600 bg-gray-50 rounded-xl p-3">{t('statsAfterApproval')}</p>
+      )}
 
-      {isLive && <ShareQr business={business} />}
+      {isPublic && <ShareQr business={business} />}
 
       <div className="grid grid-cols-2 gap-3">
         <Button variant="outline" size="md" fullWidth onClick={() => navigate(`/owner/edit/${business.id}`)}>
 {t('editBusiness')}
 </Button>
-        {isLive ? (
+        {isPublic ? (
           <Button variant="secondary" size="md" fullWidth onClick={() => navigate(`/business/${business.id}`)}>
 {t('viewListing')}
 </Button>

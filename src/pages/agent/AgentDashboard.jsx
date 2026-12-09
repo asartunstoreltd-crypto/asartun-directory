@@ -21,6 +21,7 @@ import LoadingSpinner from '../../components/common/LoadingSpinner'
 import ShareQr from '../../components/business/ShareQr'
 import ProfileCompleteness from '../../components/business/ProfileCompleteness'
 import ExpiryNotice from '../../components/business/ExpiryNotice'
+import { HIDE_EXPIRED_LISTINGS } from '../../config/listings'
 
 const STATUS_STYLE = {
   approved: 'bg-green-100 text-green-800',
@@ -216,7 +217,8 @@ function AgentBusinessCard({ business, code, stat, days }) {
   const [copied, setCopied] = useState(false)
 
   const expiry = getExpiryInfo(business.expires_at)
-  const isLive = business.status === 'approved' && !expiry.isExpired
+  const isApproved = business.status === 'approved'
+  const isPublic = isApproved && (!HIDE_EXPIRED_LISTINGS || !expiry.isExpired)
   const canEdit = business.status === 'pending' && !business.owner_id
 
   const statusLabel =
@@ -296,9 +298,13 @@ function AgentBusinessCard({ business, code, stat, days }) {
 
       <ProfileCompleteness business={business} onEdit={() => navigate(`/agent/edit/${business.id}`)} />
 
-      {isLive && <BusinessStats compact stat={stat} businessId={business.id} days={days} />}
+      {isApproved ? (
+        <BusinessStats compact stat={stat} businessId={business.id} days={days} />
+      ) : (
+        <p className="text-sm text-gray-600 bg-gray-50 rounded-xl p-3">{t('statsAfterApproval')}</p>
+      )}
 
-      {isLive && <ShareQr business={business} />}
+      {isPublic && <ShareQr business={business} />}
 
       <div className="grid grid-cols-2 gap-3">
         {canEdit ? (
@@ -308,7 +314,7 @@ function AgentBusinessCard({ business, code, stat, days }) {
         ) : (
           <span />
         )}
-        {isLive ? (
+        {isPublic ? (
           <Button variant="secondary" size="md" fullWidth onClick={() => navigate(`/business/${business.id}`)}>
 {t('viewListing')}
 </Button>
