@@ -82,7 +82,7 @@ function Signup() {
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
 
         <div className="text-center mb-8">
-          <div className="text-4xl mb-3">🏪</div>
+          <img src="/asartun-logo-192.png" alt="Asartun Store Limited" width="80" height="80" className="h-20 w-20 mx-auto mb-3" />
           <h1 className="text-2xl font-bold text-gray-900">
             {t('signup')}
           </h1>

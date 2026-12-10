@@ -471,4 +471,25 @@ export const ha = {
   // PWA / Install
   installApp: 'Sauke Asartun Directory',
   installPrompt: 'Ka sauke Asartun Directory a wayarka don samun shi cikin sauri da sauƙi',
+
+  // Privacy and agent consent (phase 18)
+  privacyTitle: "Sirri da kariyar bayanai",
+  privacyLink: "Sirri da kariyar bayanai",
+  privacyIntro: "Asartun Directory na Asartun Store Limited ne, a Argungu, Jihar Kebbi. Wannan shafi yana bayyana irin bayanan da muke ajiyewa game da kasuwanci da dalilin ajiyewa.",
+  privacyCollectTitle: "Bayanan da muke ajiyewa",
+  privacyCollect: "Sunan kasuwanci, nau'insa, birni da unguwa, adireshi, lambar waya da ta WhatsApp, bayanin kasuwanci, lokutan buɗewa, hanyar taswira, da hotunan kasuwancin. Muna kuma ƙidaya sau nawa aka duba shafin kasuwanci ko aka danna kira ko WhatsApp.",
+  privacyWhyTitle: "Dalilin ajiyewa",
+  privacyWhy: "Domin jama'a su gano kasuwancin a Asartun Directory, su tuntuɓe shi, kuma mai kasuwanci ya ga sakamakon da yake samu.",
+  privacySeeTitle: "Wane ne yake ganin bayanan",
+  privacySee: "Duk wanda ya buɗe shafin yana ganin bayanan kasuwancin da aka amince da shi, har da lambar waya da hotuna. Ma'aikatan Asartun da aka ba izini ne kaɗai suke ganin ƙididdiga da bayanan rajista.",
+  privacyAgentTitle: "Idan wakili ne ya yi rajista",
+  privacyAgent: "Wakili (agent) yana rajistar kasuwanci ne bayan mai kasuwancin ya ba shi izini. Muna ajiye wanene wakilin, da lokacin da ya tabbatar da izinin, a matsayin hujja.",
+  privacyRemoveTitle: "Gyara ko cire bayanai",
+  privacyRemove: "Mai kasuwanci yana iya neman a gyara ko a cire kasuwancinsa da bayanansa a kowane lokaci. Mu tuntuɓe mu, za mu duba, mu yi aikin.",
+  privacyContact: "Asartun Store Limited, Argungu, Jihar Kebbi, Nigeria.",
+  consentAgentLabel: "Na tabbatar cewa mai kasuwancin ya amince in saka bayanansa da hotunansa a Asartun Directory, kuma ya fahimci cewa jama'a za su iya ganin su.",
+  consentAgentRequired: "Dole ne ka tabbatar da izinin mai kasuwancin kafin ka adana.",
+  consentAgentRead: "Karanta shafin sirri",
+  admConsentLabel: "Izinin wakili",
+  admConsentNone: "Babu rikodin izini",
 }

@@ -40,7 +40,10 @@ function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
           {/* About */}
           <div>
-            <h3 className="font-bold text-gray-900 mb-2">{t('appName')}</h3>
+            <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
+              <img src="/asartun-logo-64.png" alt="" width="32" height="32" className="h-8 w-8" loading="lazy" />
+              <h3 className="font-bold text-gray-900">{t('appName')}</h3>
+            </div>
             <p className="text-gray-600 text-sm leading-relaxed">{t('tagline')}</p>
           </div>
 
@@ -62,6 +65,7 @@ function Footer() {
               <Link to="/search" className={linkClass}>{t('search')}</Link>
               <Link to="/about" className={linkClass}>{t('aboutTitle')}</Link>
               <Link to="/verification" className={linkClass}>{t('verifTitle')}</Link>
+              <Link to="/privacy" className={linkClass}>{t('privacyLink')}</Link>
             </nav>
           </div>
 

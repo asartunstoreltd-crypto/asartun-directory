@@ -19,6 +19,7 @@ import Input from '../../components/common/Input'
 import Button from '../../components/common/Button'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
 import PhotoManager from '../../components/business/PhotoManager'
+import { CONSENT_VERSION } from '../../config/consent'
 
 const EMPTY = {
   name: '',
@@ -70,6 +71,9 @@ function BusinessForm() {
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [saved, setSaved] = useState(false)
+  // An agent must confirm the owner's agreement every time he adds a business
+  const [consent, setConsent] = useState(false)
+  const needsConsent = Boolean(isAgent && !isEdit)
 
   // An agent may only change a business that is pending and not yet claimed by its owner
   const readOnly = Boolean(isAgent && isEdit && meta && (meta.status !== 'pending' || meta.owner_id))
@@ -152,6 +156,7 @@ function BusinessForm() {
     if (!isValidPhone(form.phone)) next.phone = t('invalidPhone')
     if (form.whatsapp.trim() && !isValidPhone(form.whatsapp)) next.whatsapp = t('invalidPhone')
     if (form.map_link.trim() && !safeHttpUrl(form.map_link)) next.map_link = t('invalidMapLink')
+    if (needsConsent && !consent) next.consent = t('consentAgentRequired')
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -196,7 +201,7 @@ function BusinessForm() {
       } else {
         const { data, error } = await supabase
           .from('businesses')
-          .insert(payload)
+          .insert(needsConsent ? { ...payload, consent_version: CONSENT_VERSION } : payload)
           .select('id')
           .single()
         if (error) throw error
@@ -205,7 +210,8 @@ function BusinessForm() {
       }
     } catch (err) {
       console.error('Save business error:', err)
-      setFormError(`${t('errorOccurred')}. ${t('checkConnection')}.`)
+      if (String(err?.message || '').includes('CONSENT_REQUIRED')) setFormError(t('consentAgentRequired'))
+      else setFormError(`${t('errorOccurred')}. ${t('checkConnection')}.`)
     } finally {
       setSaving(false)
     }
@@ -430,6 +436,29 @@ function BusinessForm() {
           error={errors.map_link}
           disabled={saving || readOnly}
         />
+
+        {needsConsent && (
+          <div className={`p-4 rounded-xl border-2 ${errors.consent ? 'border-red-500 bg-red-50' : 'border-primary-200 bg-primary-50'}`}>
+            <label htmlFor="agent-consent" className="flex items-start gap-3 cursor-pointer">
+              <input
+                id="agent-consent"
+                type="checkbox"
+                checked={consent}
+                onChange={(e) => {
+                  setConsent(e.target.checked)
+                  setErrors((er) => ({ ...er, consent: undefined }))
+                }}
+                disabled={saving}
+                className="mt-1 h-6 w-6 flex-shrink-0 accent-primary-600"
+              />
+              <span className="text-gray-800">{t('consentAgentLabel')}</span>
+            </label>
+            {errors.consent && <p className="mt-2 text-sm text-red-600" role="alert">{errors.consent}</p>}
+            <Link to="/privacy" target="_blank" className="inline-block mt-2 text-sm text-primary-700 font-medium underline">
+              {t('consentAgentRead')}
+            </Link>
+          </div>
+        )}
 
         {formError && (
           <div className="p-3 rounded-xl bg-red-50 text-red-700 text-sm" role="alert">

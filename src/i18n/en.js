@@ -468,4 +468,25 @@ export const en = {
   // PWA / Install
   installApp: 'Install Asartun Directory',
   installPrompt: 'Install Asartun Directory on your phone for quick access',
+
+  // Privacy and agent consent (phase 18)
+  privacyTitle: "Privacy and data protection",
+  privacyLink: "Privacy",
+  privacyIntro: "Asartun Directory belongs to Asartun Store Limited, in Argungu, Kebbi State. This page explains what information we keep about businesses and why.",
+  privacyCollectTitle: "What we keep",
+  privacyCollect: "The business name, category, city and ward, address, phone and WhatsApp numbers, description, opening hours, map link and photos. We also count how many times a business page is viewed and how many times call or WhatsApp is tapped.",
+  privacyWhyTitle: "Why we keep it",
+  privacyWhy: "So the public can find the business on Asartun Directory and contact it, and so the owner can see the results.",
+  privacySeeTitle: "Who can see it",
+  privacySee: "Anyone who opens the page sees the details of an approved business, including its phone number and photos. Only authorised Asartun staff can see the statistics and registration records.",
+  privacyAgentTitle: "When an agent registers a business",
+  privacyAgent: "An agent registers a business only after the owner has agreed. We keep which agent did it, and when he confirmed the owner's agreement, as a record.",
+  privacyRemoveTitle: "Correcting or removing information",
+  privacyRemove: "The owner can ask at any time for the business and its information to be corrected or removed. Contact us and we will check and do it.",
+  privacyContact: "Asartun Store Limited, Argungu, Kebbi State, Nigeria.",
+  consentAgentLabel: "I confirm that the business owner has agreed for me to put his details and photos on Asartun Directory, and he understands that the public can see them.",
+  consentAgentRequired: "You must confirm the owner's agreement before you save.",
+  consentAgentRead: "Read the privacy page",
+  admConsentLabel: "Agent consent",
+  admConsentNone: "No consent record",
 }
