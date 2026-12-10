@@ -208,21 +208,52 @@ function CommissionForm({ rates, onSaved }) {
  */
 function TableEditor({ title, table, rows, fields, newRow, extra, bare, onSaved }) {
   const { t } = useLanguage()
+  // A list with a title is closed until it is tapped (like the wards). "bare" lists (wards) are always open.
+  const collapsible = Boolean(title) && !bare
+  const [open, setOpen] = useState(false)
+  const showBody = !collapsible || open
 
   return (
     <section className={bare ? 'space-y-4' : 'bg-white rounded-2xl border border-gray-200 p-4 space-y-4'}>
-      {title && <h2 className="text-lg font-bold text-gray-900">{title}</h2>}
-      <ul className="space-y-4">
-        {rows.map((row) => (
-          <EditorRow key={row.id} table={table} fields={fields} initial={row} onSaved={onSaved} />
-        ))}
-      </ul>
+      {title && collapsible ? (
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="w-full flex items-center justify-between gap-3 text-left"
+        >
+          <h2 className="text-lg font-bold text-gray-900">
+            {title} <span className="text-sm font-medium text-gray-500">({rows.length})</span>
+          </h2>
+          <svg
+            className={`w-6 h-6 flex-shrink-0 text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      ) : (
+        title && <h2 className="text-lg font-bold text-gray-900">{title}</h2>
+      )}
 
-      {newRow && (
-        <div className="border-t border-gray-100 pt-4 space-y-2">
-          <p className="font-semibold text-gray-900">{t('admAdd')}</p>
-          <EditorRow table={table} fields={fields} initial={newRow} extra={extra} onSaved={onSaved} isNew />
-        </div>
+      {showBody && (
+        <>
+          <ul className="space-y-4">
+            {rows.map((row) => (
+              <EditorRow key={row.id} table={table} fields={fields} initial={row} onSaved={onSaved} />
+            ))}
+          </ul>
+
+          {newRow && (
+            <div className="border-t border-gray-100 pt-4 space-y-2">
+              <p className="font-semibold text-gray-900">{t('admAdd')}</p>
+              <EditorRow table={table} fields={fields} initial={newRow} extra={extra} onSaved={onSaved} isNew />
+            </div>
+          )}
+        </>
       )}
     </section>
   )

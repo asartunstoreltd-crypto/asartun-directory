@@ -83,7 +83,10 @@ export function AuthProvider({ children }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName, phone } },
+      options: {
+  data: { full_name: fullName, phone },
+  emailRedirectTo: `${import.meta.env.VITE_SITE_URL || window.location.origin}/`,
+},
     })
     if (error) throw error
     return data
