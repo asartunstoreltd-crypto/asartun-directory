@@ -11,6 +11,7 @@ const BusinessDetail = React.lazy(() => import('./pages/public/BusinessDetail'))
 const NotFound = React.lazy(() => import('./pages/public/NotFound'))
 const Verification = React.lazy(() => import('./pages/public/Verification'))
 const Privacy = React.lazy(() => import('./pages/public/Privacy'))
+const About = React.lazy(() => import('./pages/public/About'))
 const AgentDashboard = React.lazy(() => import('./pages/agent/AgentDashboard'))
 const OwnerDashboard = React.lazy(() => import('./pages/owner/OwnerDashboard'))
 const BusinessForm = React.lazy(() => import('./pages/owner/BusinessForm'))
@@ -77,6 +78,7 @@ function App() {
         <Route path="/category/:categoryId" element={<CategoryRedirect />} />
         <Route path="/business/:id" element={<PublicLayout><BusinessDetail /></PublicLayout>} />
         <Route path="/verification" element={<PublicLayout><Verification /></PublicLayout>} />
+        <Route path="/about" element={<PublicLayout><About /></PublicLayout>} />
         <Route path="/privacy" element={<PublicLayout><Privacy /></PublicLayout>} />
 
         {/* Login / sign up */}
