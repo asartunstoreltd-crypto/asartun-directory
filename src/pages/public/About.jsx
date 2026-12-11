@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom'
 import { useLanguage } from '../../i18n'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { formatPhoneForLink } from '../../utils/format'
+import AppQr from '../../components/common/AppQr'
 
 const WHATSAPP = formatPhoneForLink(import.meta.env.VITE_WHATSAPP_NUMBER || '')
 const ADDRESS = import.meta.env.VITE_OFFICE_ADDRESS || ''
@@ -56,6 +57,8 @@ function About() {
         <h2 className="font-semibold text-gray-900">{t('aboutPromiseTitle')}</h2>
         <p className="text-gray-700">{t('aboutPromise')}</p>
       </section>
+
+      <AppQr />
 
       <section className={card}>
         <h2 className="font-semibold text-gray-900">{t('aboutContactTitle')}</h2>

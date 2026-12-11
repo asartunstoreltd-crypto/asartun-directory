@@ -489,4 +489,9 @@ export const en = {
   consentAgentRead: "Read the privacy page",
   admConsentLabel: "Agent consent",
   admConsentNone: "No consent record",
+
+  // App QR (phase 21)
+  appQrTitle: "Asartun Directory QR",
+  appQrHelp: "This QR opens Asartun Directory directly. Download and print it, or send it to people on WhatsApp.",
+  appShareMessage: "Find any business in Kebbi on Asartun Directory:",
 }

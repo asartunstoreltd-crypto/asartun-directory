@@ -492,4 +492,9 @@ export const ha = {
   consentAgentRead: "Karanta shafin sirri",
   admConsentLabel: "Izinin wakili",
   admConsentNone: "Babu rikodin izini",
+
+  // App QR (phase 21)
+  appQrTitle: "QR na Asartun Directory",
+  appQrHelp: "Wannan QR yana buɗe Asartun Directory kai tsaye. Ku zazzage ku buga shi, ko ku tura wa mutane a WhatsApp.",
+  appShareMessage: "Nemo kowane kasuwanci a Kebbi a Asartun Directory:",
 }
