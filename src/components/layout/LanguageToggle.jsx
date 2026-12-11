@@ -19,7 +19,7 @@ function LanguageToggle() {
       title={language === 'ha' ? 'Switch to English' : 'Canza zuwa Hausa'}
     >
       <span className="text-lg" aria-hidden="true">{target.flag}</span>
-      <span className="ml-2 hidden sm:inline">{target.nativeName}</span>
+      <span className="ml-1.5 sm:ml-2">{target.nativeName}</span>
     </button>
   )
 }

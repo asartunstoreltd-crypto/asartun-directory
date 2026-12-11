@@ -16,7 +16,7 @@ function Header() {
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2 flex-shrink-0" aria-label={t('appName')}>
           <img src="/asartun-logo-64.png" alt="" width="40" height="40" className="h-10 w-10 flex-shrink-0" />
-          <span className="font-bold text-xl text-gray-900 hidden sm:block">
+          <span className="font-bold text-base sm:text-xl leading-tight text-gray-900 max-w-[5.5rem] sm:max-w-none">
             {t('appName')}
           </span>
         </Link>
