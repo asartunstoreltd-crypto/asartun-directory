@@ -75,6 +75,8 @@ function BusinessForm() {
   // An agent must confirm the owner's agreement every time he adds a business
   const [consent, setConsent] = useState(false)
   const needsConsent = Boolean(isAgent && !isEdit)
+  // Offices and services of the "Important places" page must have a written address
+  const isServicePlace = Boolean(categories.find((c) => String(c.id) === String(form.category_id))?.service_group)
 
   // An agent may only change a business that is pending and not yet claimed by its owner
   const readOnly = Boolean(isAgent && isEdit && meta && (meta.status !== 'pending' || meta.owner_id))
@@ -155,6 +157,7 @@ function BusinessForm() {
     if (form.name.trim().length < 2) next.name = t('required')
     if (!form.category_id) next.category_id = t('required')
     if (!form.city_id) next.city_id = t('required')
+    if (isServicePlace && form.address.trim().length < 5) next.address = t('svcAddressRequired')
     if (!isValidPhone(form.phone)) next.phone = t('invalidPhone')
     if (form.whatsapp.trim() && !isValidPhone(form.whatsapp)) next.whatsapp = t('invalidPhone')
     if (form.map_link.trim() && !safeHttpUrl(form.map_link)) next.map_link = t('invalidMapLink')
@@ -356,14 +359,19 @@ function BusinessForm() {
           </div>
         )}
 
-        <Input
-          label={t('businessAddress')}
-          name="address"
-          value={form.address}
-          onChange={handleChange}
-          maxLength={200}
-          disabled={saving || readOnly}
-        />
+        <div>
+          <Input
+            label={t('businessAddress')}
+            name="address"
+            value={form.address}
+            onChange={handleChange}
+            error={errors.address}
+            maxLength={200}
+            required={isServicePlace}
+            disabled={saving || readOnly}
+          />
+          {isServicePlace && <p className="mt-1 text-sm text-gray-500">{t('svcAddressHint')}</p>}
+        </div>
 
         <Input
           label={t('businessPhone')}

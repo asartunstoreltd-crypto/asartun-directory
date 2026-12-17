@@ -524,7 +524,7 @@ export const en = {
   svcTitle: "Important places",
   svcHomeTitle: "Important places",
   svcHomeText: "NIN, BVN, banks, police, hospitals, government offices and more.",
-  svcIntro: "Places people need every day. Choose what you are looking for to see the places in Argungu and around.",
+  svcIntro: "Places people need every day. Choose what you are looking for to see the places in Kebbi State.",
   svcEmergencyCall: "Emergency call",
   svcEmergencyHint: "Tap to call. Free, across Nigeria.",
   svcGroup_emergency: "Emergency",
@@ -536,4 +536,8 @@ export const en = {
   svcDisclaimer: "Asartun Directory is not a government body. Details such as opening hours and fees can change, so please call to confirm before you go.",
 
   svcIdTip: "Never give anyone your OTP or bank secret numbers. Go to the place yourself, and make sure of the place before you give your details.",
+
+  svcAddressRequired: "The address of the place must be written (at least 5 letters).",
+  svcAddressHint: "Write the address in words only: street, area, near what (for example: near the central mosque, in such-and-such area). No map is needed.",
+  admAddPlace: "+ Add a place",
 }

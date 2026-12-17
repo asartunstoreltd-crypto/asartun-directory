@@ -125,7 +125,7 @@ export const ha = {
   businessName: 'Sunan kasuwa',
   businessCategory: 'Nau\'in kasuwa',
   businessCity: 'Birnin kasuwa',
-  businessAddress: 'Ajiya',
+  businessAddress: 'Adireshi',
   businessPhone: 'Lambar waya',
   businessWhatsapp: 'Lambar WhatsApp',
   businessDescriptionHa: 'Bayani (Hausa)',
@@ -527,7 +527,7 @@ export const ha = {
   svcTitle: "Muhimman wurare",
   svcHomeTitle: "Muhimman wurare",
   svcHomeText: "NIN, BVN, banki, 'yan sanda, asibiti, ofisoshin gwamnati da ƙari.",
-  svcIntro: "Wuraren da mutane suke buƙata a kullum. Ka zaɓi abin da kake nema ka ga wuraren da ke Argungu da kewaye.",
+  svcIntro: "Wuraren da mutane suke buƙata a kullum. Ka zaɓi abin da kake nema ka ga wuraren da ke Jihar Kebbi.",
   svcEmergencyCall: "Kiran gaggawa",
   svcEmergencyHint: "Danna don kira. Kyauta ne, a duk faɗin Najeriya.",
   svcGroup_emergency: "Gaggawa",
@@ -539,4 +539,8 @@ export const ha = {
   svcDisclaimer: "Asartun Directory ba na gwamnati ba ne. Bayanan kamar lokacin aiki da kuɗin aiki na iya canzawa, don haka ka kira ka tabbatar kafin ka tafi.",
 
   svcIdTip: "Kada ka ba kowa OTP ko lambar sirrin bankinka. Ka je wurin da kanka, ka tabbatar da wurin kafin ka ba da bayananka.",
+
+  svcAddressRequired: "Dole a rubuta adireshin wurin (aƙalla haruffa 5).",
+  svcAddressHint: "Rubuta adireshin da kalmomi kaɗai: titi, unguwa, kusa da me (misali: kusa da babban masallaci, unguwar ...). Ba sai an saka taswira ba.",
+  admAddPlace: "+ Ƙara wuri",
 }
