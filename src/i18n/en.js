@@ -494,4 +494,46 @@ export const en = {
   appQrTitle: "Asartun Directory QR",
   appQrHelp: "This QR opens Asartun Directory directly. Download and print it, or send it to people on WhatsApp.",
   appShareMessage: "Find any business in Kebbi on Asartun Directory:",
+
+  // Forgot / reset password (phase 23)
+  resetTitle: "Reset your password",
+  resetIntro: "Type the email you registered with. We will send you a link to choose a new password.",
+  resetSendLink: "Send me a link",
+  resetSent: "If an account exists with this email, we have sent a link to change the password. Please check your email.",
+  resetCheckSpam: "If you do not see it in a few minutes, check Spam or Junk.",
+  resetTooMany: "Too many tries. Wait one minute, then try again.",
+  backToLogin: "Back to login",
+  resetNewTitle: "New password",
+  resetNewPassword: "New password",
+  resetSave: "Save new password",
+  resetMismatch: "The two passwords are not the same",
+  resetSameAsOld: "The new password must be different from the old one",
+  resetFailed: "The password could not be changed. Try again, or ask for a new link.",
+  resetLinkInvalid: "The link is broken or has expired. Ask for a new one.",
+  resetDone: "Your password has been changed. Now log in with the new one.",
+
+  // Search by what is sold + searches with no result (phase 24)
+  businessKeywords: "What you sell or do (search words)",
+  businessKeywordsExample: "awara, sinasir, kunun gyada",
+  businessKeywordsHint: "Write the goods you sell or the work you do, separated by commas. People will find you when they search for them.",
+  admMissesTitle: "Searched but not found",
+  admMissesHint: "People searched for these words and got no result. Ask the agents to find and register businesses that do this.",
+  admMissesTimes: "times",
+
+  // Important places and services (phase 25)
+  svcTitle: "Important places",
+  svcHomeTitle: "Important places",
+  svcHomeText: "NIN, BVN, banks, police, hospitals, government offices and more.",
+  svcIntro: "Places people need every day. Choose what you are looking for to see the places in Argungu and around.",
+  svcEmergencyCall: "Emergency call",
+  svcEmergencyHint: "Tap to call. Free, across Nigeria.",
+  svcGroup_emergency: "Emergency",
+  svcGroup_health: "Health",
+  svcGroup_id: "ID and documents",
+  svcGroup_money: "Banks and money",
+  svcGroup_government: "Government offices",
+  svcGroup_utilities: "Power and water",
+  svcDisclaimer: "Asartun Directory is not a government body. Details such as opening hours and fees can change, so please call to confirm before you go.",
+
+  svcIdTip: "Never give anyone your OTP or bank secret numbers. Go to the place yourself, and make sure of the place before you give your details.",
 }

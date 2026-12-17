@@ -9,6 +9,7 @@ import { supabase } from '../../lib/supabaseClient'
 import { useLanguage } from '../../i18n'
 import { useAdminOverview, useDailyStats } from '../../hooks/useStats'
 import { PeriodToggle, StatTile, DailyBars } from './StatsWidgets'
+import SearchMisses from './SearchMisses'
 
 function AdminActivity() {
   const { t } = useLanguage()
@@ -50,10 +51,12 @@ function AdminActivity() {
         <p className="text-sm text-gray-500">{t('loading')}</p>
       ) : (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <StatTile label={t('statsContacts')} value={contacts} prev={prevContacts} tone="bg-primary-100" />
-            <StatTile label={t('views')} value={o.views} prev={o.prev_views} />
             <StatTile label={t('calls')} value={o.calls} prev={o.prev_calls} />
+            <StatTile label={t('whatsappClicks')} value={o.whatsapp} prev={o.prev_whatsapp} />
+            <StatTile label={t('views')} value={o.views} prev={o.prev_views} />
+            <StatTile label={t('statsFromQr')} value={o.qr_views} />
             <StatTile label={t('admNewBusinesses')} value={o.new_businesses} prev={o.prev_new_businesses} tone="bg-accent-50" />
           </div>
           <p className="text-xs text-gray-500">{t('statsVsPrevious')}</p>
@@ -75,7 +78,7 @@ function AdminActivity() {
                       {b.name}
                     </Link>
                     <span className="text-sm text-gray-600 flex-shrink-0">
-                      {Number(b.calls) + Number(b.whatsapp)} · {Number(b.views)} {t('views')}
+                      <span aria-hidden="true">📞</span> {Number(b.calls)} · <span aria-hidden="true">💬</span> {Number(b.whatsapp)} · <span aria-hidden="true">👁</span> {Number(b.views)}
                     </span>
                   </li>
                 ))}
@@ -84,6 +87,8 @@ function AdminActivity() {
           </div>
         </>
       )}
+
+      <SearchMisses days={days} />
 
       {expiring.length > 0 && (
         <div className="bg-orange-50 border border-orange-200 rounded-2xl p-4 space-y-2">

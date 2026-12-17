@@ -231,6 +231,18 @@ function Home() {
         </form>
       </section>
 
+      {/* ===== IMPORTANT PLACES (NIN, BVN, bank, police ...) ===== */}
+      <Link
+        to="/services"
+        className="flex items-center gap-4 p-4 rounded-2xl bg-white border-2 border-primary-200 hover:border-primary-400 hover:shadow-md"
+      >
+        <span className="text-4xl" aria-hidden="true">🏛️</span>
+        <span className="min-w-0">
+          <span className="block font-bold text-gray-900">{t('svcHomeTitle')}</span>
+          <span className="block text-sm text-gray-600">{t('svcHomeText')}</span>
+        </span>
+      </Link>
+
       {/* ===== CATEGORIES ===== */}
       <section aria-labelledby="categories-heading" className="space-y-4">
         <h2 id="categories-heading" className="text-xl font-bold text-gray-900">

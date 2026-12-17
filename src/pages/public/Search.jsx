@@ -7,6 +7,8 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { supabase } from '../../lib/supabaseClient'
+import { normalizeSearch } from '../../utils/searchText'
 import { useLanguage } from '../../i18n'
 import { useCategories } from '../../hooks/useCategories'
 import { useCities } from '../../hooks/useCities'
@@ -44,10 +46,10 @@ function Search() {
 
   // If the words match a category name (e.g. "pharmacy"), include that category
   const searchCategoryIds = useMemo(() => {
-    const term = q.trim().toLowerCase()
+    const term = normalizeSearch(q)
     if (term.length < 2) return []
     return categories
-      .filter((c) => [c.name_ha, c.name_en].some((n) => n && n.toLowerCase().includes(term)))
+      .filter((c) => [c.name_ha, c.name_en].some((n) => n && normalizeSearch(n).includes(term)))
       .map((c) => c.id)
   }, [q, categories])
 
@@ -64,6 +66,27 @@ function Search() {
   )
 
   const { businesses, loading, totalCount, hasMore, error } = useBusinesses(filters)
+
+  // A word that found nothing is written down (once), so the admin sees what people want
+  // but is not yet in the directory. The short wait avoids writing while a search is still loading.
+  const lastMissRef = React.useRef('')
+  useEffect(() => {
+    const term = q.trim()
+    if (term.length < 2 || loading || error || totalCount > 0 || page !== 1) return
+    const key = `${normalizeSearch(term)}|${cityId}|${wardId}|${categoryId}`
+    const timer = setTimeout(() => {
+      if (lastMissRef.current === key) return
+      lastMissRef.current = key
+      supabase
+        .rpc('log_search_miss', {
+          p_term: term,
+          p_city_id: cityId ? Number(cityId) : null,
+          p_ward_id: wardId ? Number(wardId) : null,
+        })
+        .then(() => {}, () => {}) // never bother the visitor if this fails
+    }, 800)
+    return () => clearTimeout(timer)
+  }, [q, cityId, wardId, categoryId, loading, error, totalCount, page])
 
   const setParam = (key, value) => {
     const next = new URLSearchParams(params)

@@ -10,6 +10,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useLanguage } from '../i18n'
 import { HIDE_EXPIRED_LISTINGS } from '../config/listings'
+import { normalizeSearch } from '../utils/searchText'
 
 const LIST_SELECT = `
   *,
@@ -88,15 +89,17 @@ export function useBusinesses(filters = {}) {
       if (f.ownerId) query = query.eq('owner_id', f.ownerId)
       if (f.referredBy) query = query.eq('referred_by', f.referredBy)
 
-      // Search in name, descriptions and address (and in matching categories)
-      const term = cleanSearch(f.search)
-      if (term) {
-        const parts = [
-          `name.ilike.%${term}%`,
-          `description_en.ilike.%${term}%`,
-          `description_ha.ilike.%${term}%`,
-          `address.ilike.%${term}%`,
-        ]
+      // Search in the simplified text of the business (name, what it sells, descriptions, address)
+      // and in matching categories. Every word typed must be found (so "awara tofu" needs both).
+      const words = normalizeSearch(f.search)
+        .split(' ')
+        .map(cleanSearch)
+        .filter(Boolean)
+        .slice(0, 5)
+      if (words.length > 0) {
+        const clauses = words.map((w) => `search_text.ilike.%${w}%`)
+        const textPart = clauses.length > 1 ? `and(${clauses.join(',')})` : clauses[0]
+        const parts = [textPart]
         const ids = (f.searchCategoryIds || []).filter((n) => Number.isInteger(n))
         if (ids.length > 0) parts.push(`category_id.in.(${ids.join(',')})`)
         query = query.or(parts.join(','))

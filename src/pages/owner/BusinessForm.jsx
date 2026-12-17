@@ -29,6 +29,7 @@ const EMPTY = {
   address: '',
   phone: '',
   whatsapp: '',
+  keywords: '',
   description_ha: '',
   description_en: '',
   opening_hours: '',
@@ -103,6 +104,7 @@ function BusinessForm() {
       address: data.address || '',
       phone: data.phone || '',
       whatsapp: data.whatsapp || '',
+      keywords: data.keywords || '',
       description_ha: data.description_ha || '',
       description_en: data.description_en || '',
       opening_hours: data.opening_hours || '',
@@ -176,6 +178,7 @@ function BusinessForm() {
       address: form.address.trim() || null,
       phone: form.phone.trim(),
       whatsapp: form.whatsapp.trim() || null,
+      keywords: form.keywords.trim() || null,
       description_ha: form.description_ha.trim() || null,
       description_en: form.description_en.trim() || null,
       opening_hours: form.opening_hours.trim() || null,
@@ -384,6 +387,24 @@ function BusinessForm() {
           error={errors.whatsapp}
           disabled={saving || readOnly}
         />
+
+        <div>
+          <label htmlFor="keywords" className="block text-sm font-medium text-gray-700 mb-2">
+            {t('businessKeywords')}
+          </label>
+          <input
+            id="keywords"
+            name="keywords"
+            type="text"
+            maxLength={300}
+            value={form.keywords}
+            onChange={handleChange}
+            placeholder={t('businessKeywordsExample')}
+            disabled={saving || readOnly}
+            className={`${selectClass} border-gray-200`}
+          />
+          <p className="mt-1 text-sm text-gray-500">{t('businessKeywordsHint')}</p>
+        </div>
 
         <div>
           <label htmlFor="description_ha" className="block text-sm font-medium text-gray-700 mb-2">

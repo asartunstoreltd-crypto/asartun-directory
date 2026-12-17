@@ -12,11 +12,14 @@ const NotFound = React.lazy(() => import('./pages/public/NotFound'))
 const Verification = React.lazy(() => import('./pages/public/Verification'))
 const Privacy = React.lazy(() => import('./pages/public/Privacy'))
 const About = React.lazy(() => import('./pages/public/About'))
+const Services = React.lazy(() => import('./pages/public/Services'))
 const AgentDashboard = React.lazy(() => import('./pages/agent/AgentDashboard'))
 const OwnerDashboard = React.lazy(() => import('./pages/owner/OwnerDashboard'))
 const BusinessForm = React.lazy(() => import('./pages/owner/BusinessForm'))
 const Signup = React.lazy(() => import('./pages/auth/Signup'))
 const Login = React.lazy(() => import('./pages/auth/Login'))
+const ForgotPassword = React.lazy(() => import('./pages/auth/ForgotPassword'))
+const ResetPassword = React.lazy(() => import('./pages/auth/ResetPassword'))
 const AdminDashboard = React.lazy(() => import('./pages/admin/AdminDashboard'))
 const AdminAgents = React.lazy(() => import('./pages/admin/AdminAgents'))
 const AdminSettings = React.lazy(() => import('./pages/admin/AdminSettings'))
@@ -79,11 +82,14 @@ function App() {
         <Route path="/business/:id" element={<PublicLayout><BusinessDetail /></PublicLayout>} />
         <Route path="/verification" element={<PublicLayout><Verification /></PublicLayout>} />
         <Route path="/about" element={<PublicLayout><About /></PublicLayout>} />
+        <Route path="/services" element={<PublicLayout><Services /></PublicLayout>} />
         <Route path="/privacy" element={<PublicLayout><Privacy /></PublicLayout>} />
 
         {/* Login / sign up */}
         <Route path="/signup" element={<PublicLayout><Signup /></PublicLayout>} />
         <Route path="/login" element={<PublicLayout><Login /></PublicLayout>} />
+        <Route path="/forgot-password" element={<PublicLayout><ForgotPassword /></PublicLayout>} />
+        <Route path="/reset-password" element={<PublicLayout><ResetPassword /></PublicLayout>} />
 
         {/* Owner dashboard (Phase 3) and agent dashboard (Phase 4) */}
         <Route

@@ -63,6 +63,7 @@ function Footer() {
                 <Link to="/login" className={linkClass}>{t('login')}</Link>
               )}
               <Link to="/search" className={linkClass}>{t('search')}</Link>
+              <Link to="/services" className={linkClass}>{t('svcTitle')}</Link>
               <Link to="/about" className={linkClass}>{t('aboutTitle')}</Link>
               <Link to="/verification" className={linkClass}>{t('verifTitle')}</Link>
               <Link to="/privacy" className={linkClass}>{t('privacyLink')}</Link>
