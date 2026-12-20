@@ -13,6 +13,8 @@ import { compressImage } from '../../utils/image'
 
 const BUCKET = 'business-photos'
 export const MAX_PHOTOS = 5
+const THUMB_SIZE = 640 // small picture for lists: enough for a phone card, about 4-5 times lighter
+const THUMB_QUALITY = 0.75
 
 function randomName() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
@@ -31,16 +33,15 @@ function PhotoManager({ businessId, photos, onChange }) {
   const inputRef = useRef(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [retryFiles, setRetryFiles] = useState([]) // files that did not upload, one tap to try again
 
   const sorted = [...photos].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
   const slotsLeft = MAX_PHOTOS - sorted.length
 
-  const handleFiles = async (event) => {
-    const files = Array.from(event.target.files || [])
-    event.target.value = '' // lets the person pick the same file again later
-    if (files.length === 0) return
-
+  const uploadFiles = async (files) => {
     setMessage('')
+    setRetryFiles([])
+    if (files.length === 0) return
     if (slotsLeft <= 0) {
       setMessage(t('photoLimit'))
       return
@@ -48,30 +49,56 @@ function PhotoManager({ businessId, photos, onChange }) {
 
     setBusy(true)
     let nextOrder = sorted.length ? Math.max(...sorted.map((p) => p.sort_order ?? 0)) + 1 : 0
+    const queue = files.slice(0, slotsLeft)
+    let index = 0
 
     try {
-      for (const file of files.slice(0, slotsLeft)) {
-        // 1) make it small
-        const blob = await compressImage(file)
+      for (; index < queue.length; index++) {
+        const file = queue[index]
 
-        // 2) upload it
-        const path = `${businessId}/${randomName()}.jpg`
+        // 1) two sizes: the full one for the business page, a small one for the lists
+        const blob = await compressImage(file)
+        let thumbBlob = null
+        try {
+          thumbBlob = await compressImage(file, THUMB_SIZE, THUMB_QUALITY)
+        } catch {
+          thumbBlob = null // the full photo is enough; the list will use it
+        }
+
+        // 2) upload them
+        const name = randomName()
+        const path = `${businessId}/${name}.jpg`
         const { error: upErr } = await supabase.storage
           .from(BUCKET)
           .upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false })
         if (upErr) throw upErr
 
-        // 3) save its link in the database
+        let thumbPath = null
+        let thumbUrl = null
+        if (thumbBlob) {
+          const tp = `${businessId}/${name}_t.jpg`
+          const { error: tErr } = await supabase.storage
+            .from(BUCKET)
+            .upload(tp, thumbBlob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false })
+          if (!tErr) {
+            thumbPath = tp
+            thumbUrl = supabase.storage.from(BUCKET).getPublicUrl(tp).data.publicUrl
+          }
+        }
+
+        // 3) save the links in the database
         const { data } = supabase.storage.from(BUCKET).getPublicUrl(path)
-        const { error: rowErr } = await supabase.from('business_photos').insert({
-          business_id: businessId,
-          image_url: data.publicUrl,
-          sort_order: nextOrder++,
-        })
+        const row = { business_id: businessId, image_url: data.publicUrl, sort_order: nextOrder }
+        let { error: rowErr } = await supabase.from('business_photos').insert({ ...row, thumb_url: thumbUrl })
+        if (rowErr && String(rowErr.message || '').includes('thumb_url')) {
+          // the database has not been updated yet (phase27 SQL): save without the small picture
+          ;({ error: rowErr } = await supabase.from('business_photos').insert(row))
+        }
         if (rowErr) {
-          await supabase.storage.from(BUCKET).remove([path]) // tidy up
+          await supabase.storage.from(BUCKET).remove([path, thumbPath].filter(Boolean)) // tidy up
           throw rowErr
         }
+        nextOrder++
       }
       if (files.length > slotsLeft) setMessage(t('photoLimit'))
       await onChange()
@@ -79,11 +106,21 @@ function PhotoManager({ businessId, photos, onChange }) {
       console.error('Photo upload error:', err)
       if (err.message === 'NOT_AN_IMAGE') setMessage(t('photoNotImage'))
       else if (err.message === 'TOO_BIG') setMessage(t('photoTooBig'))
-      else setMessage(t('photoUploadFailed'))
+      else {
+        setMessage(t('photoUploadFailed'))
+        // keep the photos that were not uploaded, so a bad network does not make the agent start again
+        setRetryFiles(queue.slice(index))
+      }
       await onChange() // show any photos that did upload
     } finally {
       setBusy(false)
     }
+  }
+
+  const handleFiles = (event) => {
+    const files = Array.from(event.target.files || [])
+    event.target.value = '' // lets the person pick the same file again later
+    uploadFiles(files)
   }
 
   const handleDelete = async (photo) => {
@@ -93,8 +130,8 @@ function PhotoManager({ businessId, photos, onChange }) {
     try {
       const { error } = await supabase.from('business_photos').delete().eq('id', photo.id)
       if (error) throw error
-      const path = pathFromUrl(photo.image_url)
-      if (path) await supabase.storage.from(BUCKET).remove([path]) // best effort
+      const paths = [pathFromUrl(photo.image_url), photo.thumb_url ? pathFromUrl(photo.thumb_url) : null].filter(Boolean)
+      if (paths.length) await supabase.storage.from(BUCKET).remove(paths) // best effort
       await onChange()
     } catch (err) {
       console.error('Photo delete error:', err)
@@ -115,7 +152,7 @@ function PhotoManager({ businessId, photos, onChange }) {
         <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {sorted.map((photo) => (
             <li key={photo.id} className="relative rounded-xl overflow-hidden bg-gray-100 aspect-square">
-              <img src={photo.image_url} alt="" className="w-full h-full object-cover" loading="lazy" />
+              <img src={photo.thumb_url || photo.image_url} alt="" className="w-full h-full object-cover" loading="lazy" />
               <button
                 type="button"
                 onClick={() => handleDelete(photo)}
@@ -158,6 +195,16 @@ function PhotoManager({ businessId, photos, onChange }) {
         <div className="p-3 rounded-xl bg-red-50 text-red-700 text-sm" role="alert">
           {message}
         </div>
+      )}
+
+      {retryFiles.length > 0 && !busy && (
+        <button
+          type="button"
+          onClick={() => uploadFiles(retryFiles)}
+          className="w-full px-6 py-4 rounded-xl bg-primary-600 text-white font-semibold text-lg active:scale-95"
+        >
+          {t('photoRetry')} ({retryFiles.length})
+        </button>
       )}
     </section>
   )

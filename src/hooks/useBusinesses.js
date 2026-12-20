@@ -17,7 +17,7 @@ const LIST_SELECT = `
   categories(id, name_ha, name_en, icon, sort_order),
   cities(id, name_ha, name_en),
   wards(id, name),
-  business_photos(image_url, sort_order)
+  business_photos(image_url, thumb_url, sort_order)
 `
 
 // Remove characters that have a special meaning inside a PostgREST filter
@@ -180,7 +180,7 @@ export function useBusiness(businessId) {
            categories(id, name_ha, name_en, icon),
            cities(id, name_ha, name_en),
            wards(id, name),
-           business_photos(image_url, sort_order)`
+           business_photos(image_url, thumb_url, sort_order)`
         )
         .eq('id', businessId)
         .eq('status', 'approved')

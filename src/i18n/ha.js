@@ -543,4 +543,9 @@ export const ha = {
   svcAddressRequired: "Dole a rubuta adireshin wurin (aƙalla haruffa 5).",
   svcAddressHint: "Rubuta adireshin da kalmomi kaɗai: titi, unguwa, kusa da me (misali: kusa da babban masallaci, unguwar ...). Ba sai an saka taswira ba.",
   admAddPlace: "+ Ƙara wuri",
+
+  draftFound: "Akwai fom ɗin sabon kasuwanci da ba a kammala ba",
+  draftRestore: "Maido da shi",
+  draftDiscard: "Share shi",
+  photoRetry: "Sake gwada ɗora hotuna",
 }

@@ -540,4 +540,9 @@ export const en = {
   svcAddressRequired: "The address of the place must be written (at least 5 letters).",
   svcAddressHint: "Write the address in words only: street, area, near what (for example: near the central mosque, in such-and-such area). No map is needed.",
   admAddPlace: "+ Add a place",
+
+  draftFound: "There is an unfinished new business form",
+  draftRestore: "Bring it back",
+  draftDiscard: "Delete it",
+  photoRetry: "Try uploading the photos again",
 }

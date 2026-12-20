@@ -72,6 +72,9 @@ function BusinessForm() {
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [saved, setSaved] = useState(false)
+  // A new business is kept on the phone while it is typed, so a bad network or a closed page loses nothing
+  const draftKey = user ? `asartun-draft:${user.id}` : null
+  const [draftOffer, setDraftOffer] = useState(null)
   // An agent must confirm the owner's agreement every time he adds a business
   const [consent, setConsent] = useState(false)
   const needsConsent = Boolean(isAgent && !isEdit)
@@ -81,12 +84,52 @@ function BusinessForm() {
   // An agent may only change a business that is pending and not yet claimed by its owner
   const readOnly = Boolean(isAgent && isEdit && meta && (meta.status !== 'pending' || meta.owner_id))
 
+  // Is there an unfinished new business from before? Offer to bring it back.
+  useEffect(() => {
+    if (isEdit || !draftKey) return
+    try {
+      const raw = window.localStorage.getItem(draftKey)
+      if (!raw) return
+      const draft = JSON.parse(raw)
+      if (draft && draft.form && String(draft.form.name || '').trim()) setDraftOffer(draft)
+    } catch {
+      // storage blocked or broken: no draft, nothing is lost that was there
+    }
+  }, [isEdit, draftKey])
+
+  // Keep what is typed (not the consent: it is confirmed again every time)
+  useEffect(() => {
+    if (isEdit || !draftKey || draftOffer) return
+    if (!Object.values(form).some((v) => String(v || '').trim())) return
+    const timer = setTimeout(() => {
+      try {
+        window.localStorage.setItem(draftKey, JSON.stringify({ form, savedAt: Date.now() }))
+      } catch {
+        // storage full or blocked: the form still works
+      }
+    }, 600)
+    return () => clearTimeout(timer)
+  }, [form, isEdit, draftKey, draftOffer])
+
+  const restoreDraft = () => {
+    setForm({ ...EMPTY, ...draftOffer.form })
+    setDraftOffer(null)
+  }
+  const discardDraft = () => {
+    try {
+      window.localStorage.removeItem(draftKey)
+    } catch {
+      // nothing to do
+    }
+    setDraftOffer(null)
+  }
+
   // Load the business (edit mode). Owners can only load their OWN business.
   const loadBusiness = useCallback(async () => {
     if (!isEdit || !user) return
     let query = supabase
       .from('businesses')
-      .select('*, business_photos(id, image_url, sort_order)')
+      .select('*, business_photos(id, image_url, thumb_url, sort_order)')
       .eq('id', id)
     if (isAgent) query = query.eq('referred_by', user.id)
     else if (!isAdmin) query = query.eq('owner_id', user.id)
@@ -125,7 +168,7 @@ function BusinessForm() {
   const reloadPhotos = useCallback(async () => {
     const { data } = await supabase
       .from('business_photos')
-      .select('id, image_url, sort_order')
+      .select('id, image_url, thumb_url, sort_order')
       .eq('business_id', id)
     setPhotos(data || [])
   }, [id])
@@ -211,6 +254,12 @@ function BusinessForm() {
           .select('id')
           .single()
         if (error) throw error
+        // Saved: the draft is no longer needed
+        try {
+          window.localStorage.removeItem(draftKey)
+        } catch {
+          // nothing to do
+        }
         // Go to the edit page so photos can be added
         navigate(`${base}/edit/${data.id}?new=1`, { replace: true })
       }
@@ -251,6 +300,30 @@ function BusinessForm() {
       <h1 className="text-2xl font-bold text-gray-900">
         {isEdit ? t('editBusiness') : t('addBusiness')}
       </h1>
+
+      {draftOffer && !isEdit && (
+        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-3" role="status">
+          <p className="text-amber-900 font-medium">
+            {t('draftFound')}: <b>{draftOffer.form.name}</b>
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={restoreDraft}
+              className="px-4 py-3 rounded-xl bg-primary-600 text-white font-semibold active:scale-95"
+            >
+              {t('draftRestore')}
+            </button>
+            <button
+              type="button"
+              onClick={discardDraft}
+              className="px-4 py-3 rounded-xl border-2 border-gray-300 bg-white text-gray-800 font-semibold active:scale-95"
+            >
+              {t('draftDiscard')}
+            </button>
+          </div>
+        </div>
+      )}
 
       {(justCreated || saved) && (
         <div className="p-4 rounded-xl bg-green-50 text-green-800" role="status">

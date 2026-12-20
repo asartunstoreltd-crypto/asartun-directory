@@ -61,7 +61,7 @@ function BusinessCard({ business, compact = false, onView }) {
   useEffect(() => {
     if (business.business_photos?.length > 0) {
       const photo = business.business_photos[0]
-      setImageUrl(photo.image_url)
+      setImageUrl(photo.thumb_url || photo.image_url) // small picture for lists; old photos have only the full one
       setLoadingImage(false)
     } else {
       setLoadingImage(false)
